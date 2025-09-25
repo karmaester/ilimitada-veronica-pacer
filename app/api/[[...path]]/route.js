@@ -1,104 +1,168 @@
-import { MongoClient } from 'mongodb'
-import { v4 as uuidv4 } from 'uuid'
-import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server';
+import { MongoClient } from 'mongodb';
 
-// MongoDB connection
-let client
-let db
+const client = new MongoClient(process.env.MONGO_URL);
 
-async function connectToMongo() {
-  if (!client) {
-    client = new MongoClient(process.env.MONGO_URL)
-    await client.connect()
-    db = client.db(process.env.DB_NAME)
-  }
-  return db
-}
-
-// Helper function to handle CORS
-function handleCORS(response) {
-  response.headers.set('Access-Control-Allow-Origin', process.env.CORS_ORIGINS || '*')
-  response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-  response.headers.set('Access-Control-Allow-Credentials', 'true')
-  return response
-}
-
-// OPTIONS handler for CORS
-export async function OPTIONS() {
-  return handleCORS(new NextResponse(null, { status: 200 }))
-}
-
-// Route handler function
-async function handleRoute(request, { params }) {
-  const { path = [] } = params
-  const route = `/${path.join('/')}`
-  const method = request.method
+// Mock Hotmart-style API endpoints
+export async function GET(request, { params }) {
+  const path = params?.path || [];
+  const endpoint = `/${path.join('/')}`;
 
   try {
-    const db = await connectToMongo()
+    switch (endpoint) {
+      case '/':
+        return NextResponse.json({ 
+          message: 'ILIMITADA Book API - Ready for transformation!',
+          status: 'online',
+          timestamp: new Date().toISOString()
+        });
 
-    // Root endpoint - GET /api/root (since /api/ is not accessible with catch-all)
-    if (route === '/root' && method === 'GET') {
-      return handleCORS(NextResponse.json({ message: "Hello World" }))
+      case '/api/products':
+        // Mock products endpoint
+        return NextResponse.json({
+          success: true,
+          products: [
+            {
+              id: 'ilimitada-book',
+              name: 'ILIMITADA - 7 Hábitos de Abundancia',
+              author: 'Verónica Pacer',
+              description: 'Un libro transformacional de crecimiento espiritual',
+              packages: [
+                {
+                  id: 'essential',
+                  name: 'Essential',
+                  price: 19,
+                  currency: 'USD',
+                  features: ['PDF Digital', 'Acceso Inmediato']
+                },
+                {
+                  id: 'premium', 
+                  name: 'Premium',
+                  price: 39,
+                  currency: 'USD',
+                  features: ['PDF Digital', 'Libro Físico Preventa', 'Envío Gratuito']
+                },
+                {
+                  id: 'vip',
+                  name: 'VIP Experience', 
+                  price: 99,
+                  currency: 'USD',
+                  features: ['Todo lo anterior', 'Sesión Personal 60min', 'Material Exclusivo']
+                }
+              ]
+            }
+          ]
+        });
+
+      case '/api/orders':
+        // Mock orders endpoint
+        return NextResponse.json({
+          success: true,
+          orders: []
+        });
+
+      default:
+        return NextResponse.json(
+          { error: 'Endpoint not found' },
+          { status: 404 }
+        );
     }
-    // Root endpoint - GET /api/root (since /api/ is not accessible with catch-all)
-    if (route === '/' && method === 'GET') {
-      return handleCORS(NextResponse.json({ message: "Hello World" }))
-    }
-
-    // Status endpoints - POST /api/status
-    if (route === '/status' && method === 'POST') {
-      const body = await request.json()
-      
-      if (!body.client_name) {
-        return handleCORS(NextResponse.json(
-          { error: "client_name is required" }, 
-          { status: 400 }
-        ))
-      }
-
-      const statusObj = {
-        id: uuidv4(),
-        client_name: body.client_name,
-        timestamp: new Date()
-      }
-
-      await db.collection('status_checks').insertOne(statusObj)
-      return handleCORS(NextResponse.json(statusObj))
-    }
-
-    // Status endpoints - GET /api/status
-    if (route === '/status' && method === 'GET') {
-      const statusChecks = await db.collection('status_checks')
-        .find({})
-        .limit(1000)
-        .toArray()
-
-      // Remove MongoDB's _id field from response
-      const cleanedStatusChecks = statusChecks.map(({ _id, ...rest }) => rest)
-      
-      return handleCORS(NextResponse.json(cleanedStatusChecks))
-    }
-
-    // Route not found
-    return handleCORS(NextResponse.json(
-      { error: `Route ${route} not found` }, 
-      { status: 404 }
-    ))
-
   } catch (error) {
-    console.error('API Error:', error)
-    return handleCORS(NextResponse.json(
-      { error: "Internal server error" }, 
+    console.error('API Error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
       { status: 500 }
-    ))
+    );
   }
 }
 
-// Export all HTTP methods
-export const GET = handleRoute
-export const POST = handleRoute
-export const PUT = handleRoute
-export const DELETE = handleRoute
-export const PATCH = handleRoute
+export async function POST(request, { params }) {
+  const path = params?.path || [];
+  const endpoint = `/${path.join('/')}`;
+
+  try {
+    const body = await request.json();
+
+    switch (endpoint) {
+      case '/api/checkout/create':
+        // Mock checkout creation
+        const { package_id, customer_email, product_id = 'ilimitada-book' } = body;
+        
+        if (!package_id || !customer_email) {
+          return NextResponse.json(
+            { error: 'Missing required fields: package_id and customer_email' },
+            { status: 400 }
+          );
+        }
+
+        // Simulate order creation
+        const orderId = `ORDER_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        // In a real implementation, you would:
+        // 1. Create order in database
+        // 2. Generate Hotmart checkout URL
+        // 3. Return checkout session details
+
+        return NextResponse.json({
+          success: true,
+          order_id: orderId,
+          package_id,
+          customer_email,
+          status: 'created',
+          checkout_url: `${process.env.NEXT_PUBLIC_BASE_URL}/checkout/mock?order=${orderId}&package=${package_id}&email=${customer_email}`,
+          message: 'Mock checkout created successfully'
+        });
+
+      case '/api/orders':
+        // Mock order creation
+        return NextResponse.json({
+          success: true,
+          order: {
+            id: `ORDER_${Date.now()}`,
+            status: 'completed',
+            created_at: new Date().toISOString()
+          }
+        });
+
+      case '/api/webhooks/hotmart':
+        // Mock webhook handler
+        const signature = request.headers.get('x-hotmart-signature');
+        
+        // In real implementation, verify signature here
+        console.log('Mock webhook received:', body);
+        
+        return NextResponse.json({
+          received: true,
+          processed: true,
+          timestamp: new Date().toISOString()
+        });
+
+      default:
+        return NextResponse.json(
+          { error: 'Endpoint not found' },
+          { status: 404 }
+        );
+    }
+  } catch (error) {
+    console.error('API Error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
+
+// Handle other HTTP methods
+export async function PUT(request, { params }) {
+  return NextResponse.json(
+    { error: 'Method not implemented' },
+    { status: 501 }
+  );
+}
+
+export async function DELETE(request, { params }) {
+  return NextResponse.json(
+    { error: 'Method not implemented' },
+    { status: 501 }
+  );
+}
