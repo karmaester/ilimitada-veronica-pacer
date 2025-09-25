@@ -147,16 +147,23 @@ export default function LandingPage() {
             <div className="lg:w-1/2 flex justify-center">
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg blur-2xl opacity-30 scale-110"></div>
-                <img 
-                  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-                  alt="Libro ILIMITADA por Verónica Pacer"
-                  className="relative w-80 h-96 object-cover rounded-lg shadow-2xl border-4 border-golden-300"
+                <div 
+                  className="relative w-80 h-96 bg-cover bg-center rounded-lg shadow-2xl border-4 border-golden-300"
                   style={{
-                    backgroundImage: `url('${window.location.origin}/api/placeholder/320/400')`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center'
+                    backgroundImage: `linear-gradient(135deg, #1e1b4b 0%, #581c87 50%, #be185d 100%)`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#fbbf24',
+                    fontSize: '2rem',
+                    fontWeight: 'bold',
+                    textAlign: 'center',
+                    padding: '2rem'
                   }}
-                />
+                >
+                  ILIMITADA<br/>
+                  <span style={{fontSize: '1rem', opacity: 0.8}}>Verónica Pacer</span>
+                </div>
               </div>
             </div>
           </div>
